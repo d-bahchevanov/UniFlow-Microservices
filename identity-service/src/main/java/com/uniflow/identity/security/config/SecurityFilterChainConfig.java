@@ -26,7 +26,10 @@ public class SecurityFilterChainConfig {
         httpSecurity.authorizeHttpRequests(auth -> auth.requestMatchers("/api/users/create", "/api/users/delete/**", "/api/users/list", "/api/users/get/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/api/users/auth/login")
-                        .permitAll().anyRequest().authenticated()).csrf(AbstractHttpConfigurer::disable).
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
+                .csrf(AbstractHttpConfigurer::disable).
                 sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();

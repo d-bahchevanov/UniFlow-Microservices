@@ -1,9 +1,6 @@
 package com.uniflow.identity.controller;
 
-import com.uniflow.identity.dto.LoginRequestUserDto;
-import com.uniflow.identity.dto.LoginResponseDto;
-import com.uniflow.identity.dto.ResponseUserDto;
-import com.uniflow.identity.dto.CreateRequestUserDto;
+import com.uniflow.identity.dto.*;
 import com.uniflow.identity.services.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -23,6 +20,10 @@ public class UserController {
     @PostMapping("/create")
     public ResponseEntity<ResponseUserDto> createUser(@Valid @RequestBody CreateRequestUserDto userDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(userDto));
+    }
+    @PutMapping("/me/update")
+    public ResponseEntity<UpdateProfileResponseDto> updateOwnProfile(@Valid @RequestBody UpdateProfileRequestDto profileRequestDto) {
+        return ResponseEntity.ok(userService.updateOwnProfile(profileRequestDto));
     }
     @PreAuthorize(value = "hasRole('ADMIN')")
     @GetMapping("/get/id/{id}")

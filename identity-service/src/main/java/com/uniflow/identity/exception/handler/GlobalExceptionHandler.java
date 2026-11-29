@@ -1,11 +1,7 @@
 package com.uniflow.identity.exception.handler;
 
 import com.uniflow.identity.dto.ErrorResponseDto;
-import com.uniflow.identity.exception.domain.ExistingEmailException;
-
-import com.uniflow.identity.exception.domain.ExistingUsernameException;
-import com.uniflow.identity.exception.domain.UserNotFoundException;
-import com.uniflow.identity.exception.domain.WrongPasswordException;
+import com.uniflow.identity.exception.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,7 +15,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             ExistingEmailException.class,
             ExistingUsernameException.class,
-            WrongPasswordException.class
+            WrongPasswordException.class,
+            SamePasswordException.class
     })
     public ResponseEntity<ErrorResponseDto> handleBadRequest(RuntimeException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponseDto(

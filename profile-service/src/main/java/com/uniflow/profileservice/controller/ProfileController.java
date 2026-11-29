@@ -38,10 +38,6 @@ public class ProfileController {
     public ResponseEntity<List<ProfessorProfileResponseDto>> viewProfessor(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
         return ResponseEntity.ok(profileService.viewProfessorProfile(profileRequestDto));
     }
-    @PutMapping("/me/update")
-    public ResponseEntity<UpdateOwnProfileResponseDto> updateProfileByUser(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
-        return ResponseEntity.ok(profileService.updateOwnProfile(profileRequestDto));
-    }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/profile/update/{username}")
     public ResponseEntity<AdminUpdateResponseDto> updateProfileByAdmin(@PathVariable String username,  @RequestBody @Valid AdminUpdateRequestDto adminRequestDto) {

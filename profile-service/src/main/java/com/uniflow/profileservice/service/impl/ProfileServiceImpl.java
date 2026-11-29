@@ -15,6 +15,7 @@ import com.uniflow.profileservice.enums.Role;
 import com.uniflow.profileservice.exception.domain.ProfileAlreadyExistException;
 import com.uniflow.profileservice.exception.domain.ProfileNotFoundException;
 import com.uniflow.profileservice.kafka.event.UserRegisteredEvent;
+import com.uniflow.profileservice.kafka.event.UserUpdateEvent;
 import com.uniflow.profileservice.model.Profile;
 import com.uniflow.profileservice.repository.ProfileRepository;
 import com.uniflow.profileservice.service.ProfileService;
@@ -60,6 +61,17 @@ public class ProfileServiceImpl implements ProfileService {
         profileRepository.deleteProfileByUserId(id);
     }
 
+    @Override
+    @Transactional
+    public void updateOwnProfile(UserUpdateEvent event) {
+        Profile profile = profileRepository.findByUserId(event.userId()).orElseThrow(() -> new ProfileNotFoundException("Profile does not exist."));
+        if (event.firstName() != null) {
+            profile.setFirstName(event.firstName());
+        }
+        if (event.lastName() != null) {
+            profile.setLastName(event.lastName());
+        }
+    }
     @Override
     public StudentAcademicInfoDto getStudentAcademicInfo() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -168,30 +180,6 @@ public class ProfileServiceImpl implements ProfileService {
             return new ProfessorProfileResponseDto(profile.getUsername(), profile.getFirstName(), profile.getLastName(), facultyName, profile.getAcademicTitle(), profile.getRole());
         }
         return new AdminProfileResponseDto(profile.getUsername(), profile.getFirstName(), profile.getLastName(), profile.getRole());
-}
-
-@Override
-public UpdateOwnProfileResponseDto updateOwnProfile(ProfileRequestDto profileRequestDto) {
-    String username = Objects.requireNonNull(SecurityContextHolder.getContext()
-                    .getAuthentication())
-            .getName();
-
-    Profile profile = profileRepository.findProfileByUsername(username)
-            .orElseThrow(() -> new ProfileNotFoundException("This profile does not exist"));
-
-    if (profileRequestDto.getFirstName() != null) {
-        profile.setFirstName(profileRequestDto.getFirstName());
-    }
-    if (profileRequestDto.getLastName() != null) {
-        profile.setLastName(profileRequestDto.getLastName());
-    }
-
-    profileRepository.save(profile);
-
-    return new UpdateOwnProfileResponseDto(
-            profile.getFirstName(),
-            profile.getLastName()
-    );
 }
 
 @Override
