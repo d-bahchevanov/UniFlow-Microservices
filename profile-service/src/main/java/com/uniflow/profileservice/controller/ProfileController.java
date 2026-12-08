@@ -1,5 +1,6 @@
 package com.uniflow.profileservice.controller;
 import com.uniflow.profileservice.dto.profile.response.StudentAcademicInfoDto;
+import com.uniflow.profileservice.dto.profile.response.ProfessorFacultyContextDto;
 import com.uniflow.profileservice.dto.profile.response.StudentProfileResponseDto;
 import com.uniflow.profileservice.dto.update.request.AdminUpdateRequestDto;
 import com.uniflow.profileservice.dto.update.response.AdminUpdateResponseDto;
@@ -25,16 +26,23 @@ public class ProfileController {
     public ResponseEntity<ProfileResponseDto> viewProfile(){
         return ResponseEntity.ok(profileService.viewProfile());
     }
+    @GetMapping("/me/faculty-context")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public ResponseEntity<ProfessorFacultyContextDto> getProfessorFacultyContext() {
+        return ResponseEntity.ok(profileService.getProfessorFacultyContext());
+    }
     @GetMapping("/profile/{username}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProfileResponseDto> viewProfileByUsername(@PathVariable String username) {
         return ResponseEntity.ok(profileService.viewProfileByUsername(username));
     }
     @GetMapping("/search/student")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSOR')")
     public ResponseEntity<List<StudentProfileResponseDto>> viewStudent(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
         return ResponseEntity.ok(profileService.viewStudentProfile(profileRequestDto));
     }
     @GetMapping("/search/professor")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSOR')")
     public ResponseEntity<List<ProfessorProfileResponseDto>> viewProfessor(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
         return ResponseEntity.ok(profileService.viewProfessorProfile(profileRequestDto));
     }

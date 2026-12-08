@@ -58,6 +58,7 @@ public class EnrollmentController {
         return ResponseEntity.ok(enrollmentService.finishEnrollment(enrollmentId));
     }
     @GetMapping("/subjects/available")
+    @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<List<SubjectInfoDto>> getAvailableSubjects() {
         return ResponseEntity.ok(enrollmentService.getAvailableSubjectsToEnroll());
     }

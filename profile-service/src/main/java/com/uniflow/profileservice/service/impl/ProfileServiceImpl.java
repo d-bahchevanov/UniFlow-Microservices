@@ -4,6 +4,7 @@ import com.uniflow.profileservice.dto.profile.request.AcademicNames;
 import com.uniflow.profileservice.dto.profile.request.FacultySpecializationValidationRequest;
 import com.uniflow.profileservice.dto.profile.response.AdminProfileResponseDto;
 import com.uniflow.profileservice.dto.profile.response.StudentAcademicInfoDto;
+import com.uniflow.profileservice.dto.profile.response.ProfessorFacultyContextDto;
 import com.uniflow.profileservice.dto.profile.response.StudentProfileResponseDto;
 import com.uniflow.profileservice.dto.update.request.AdminUpdateRequestDto;
 import com.uniflow.profileservice.dto.update.response.AdminUpdateResponseDto;
@@ -13,6 +14,7 @@ import com.uniflow.profileservice.dto.profile.request.ProfileRequestDto;
 import com.uniflow.profileservice.dto.profile.response.ProfessorProfileResponseDto;
 import com.uniflow.profileservice.enums.Role;
 import com.uniflow.profileservice.exception.domain.ProfileAlreadyExistException;
+import com.uniflow.profileservice.exception.domain.AccessDeniedException;
 import com.uniflow.profileservice.exception.domain.ProfileNotFoundException;
 import com.uniflow.profileservice.kafka.event.UserRegisteredEvent;
 import com.uniflow.profileservice.kafka.event.UserUpdateEvent;
@@ -85,6 +87,17 @@ public class ProfileServiceImpl implements ProfileService {
                academicNames.specializationName(),
                 profile.getYearOfStudy()
         );
+    }
+
+    @Override
+    public ProfessorFacultyContextDto getProfessorFacultyContext() {
+        Authentication authentication = Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication());
+        Profile profile = profileRepository.findProfileByUsername(authentication.getName())
+                .orElseThrow(() -> new ProfileNotFoundException("Profile not found"));
+        if (profile.getRole() != Role.PROFESSOR || profile.getFacultyId() == null) {
+            throw new AccessDeniedException("Professor faculty context is unavailable");
+        }
+        return new ProfessorFacultyContextDto(profile.getFacultyId());
     }
 
     @Override

@@ -6,7 +6,7 @@ services:
       - 8.8.4.4
     container_name: configserver-ms
     ports:
-      - "8071:8071"
+      - "127.0.0.1:8071:8071"
     environment:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       SPRING_CLOUD_CONFIG_SERVER_GIT_DEFAULT_LABEL: main
@@ -27,7 +27,7 @@ services:
     image: "dimitar0303/eurekaserver:es"
     container_name: eurekaserver-ms
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"
     depends_on:
       configserver:
         condition: service_healthy
@@ -49,7 +49,7 @@ services:
     image: "dimitar0303/identity-service:ic"
     container_name: identity-ms
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       configserver:
         condition: service_healthy
@@ -77,7 +77,7 @@ services:
     image: "dimitar0303/profile-service:pc"
     container_name: profile-ms
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     depends_on:
       configserver:
         condition: service_healthy
@@ -103,7 +103,7 @@ services:
     image: "dimitar0303/academic-service:ac"
     container_name: academy-ms
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     depends_on:
       configserver:
         condition: service_healthy
@@ -129,7 +129,7 @@ services:
     image: "dimitar0303/enroll-service:ec"
     container_name: enrollment-ms
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
     depends_on:
       configserver:
         condition: service_healthy

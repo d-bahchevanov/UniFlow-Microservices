@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "security.jwt")
 public class JwtProperties {
     private String secretKey;
-    private String issuer;
+    private String issuer = "uniflow-identity-service";
 }
 
 

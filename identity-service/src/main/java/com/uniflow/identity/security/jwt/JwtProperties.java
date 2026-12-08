@@ -12,5 +12,5 @@ import org.springframework.stereotype.Component;
 public class JwtProperties {
     private String secretKey;
     private long expireLength;
-    private final String issuer = "uniflow-identity-service";
+    private String issuer = "uniflow-identity-service";
 }

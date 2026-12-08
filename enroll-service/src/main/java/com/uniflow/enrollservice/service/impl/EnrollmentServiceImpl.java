@@ -8,6 +8,7 @@ import com.uniflow.enrollservice.dto.client.SubjectInfoDto;
 import com.uniflow.enrollservice.dto.EnrollmentRequestDto;
 import com.uniflow.enrollservice.dto.EnrollmentResponseDto;
 import com.uniflow.enrollservice.dto.client.StudentProfileResponseDto;
+import com.uniflow.enrollservice.dto.client.ProfessorFacultyContextDto;
 import com.uniflow.enrollservice.enums.EnrollmentStatus;
 import com.uniflow.enrollservice.exception.domain.EnrollmentAlreadyExistsException;
 import com.uniflow.enrollservice.exception.domain.EnrollmentNotFoundException;
@@ -18,6 +19,7 @@ import com.uniflow.enrollservice.repository.EnrollmentRepository;
 import com.uniflow.enrollservice.service.EnrollmentService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -67,6 +69,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public EnrollmentStatusMessageDto approveEnrollment(Long enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId).orElseThrow(() -> new EnrollmentNotFoundException("No such enrollment"));
+        ensureProfessorOwnsEnrollment(enrollment);
         if (enrollment.getStatus() != PENDING) {
             throw new InvalidEnrollmentStateException("Enrollment is not pending");
         }
@@ -79,6 +82,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public EnrollmentStatusMessageDto rejectEnrollment(Long enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId).orElseThrow(() -> new EnrollmentNotFoundException("No such enrollment"));
+        ensureProfessorOwnsEnrollment(enrollment);
         if (enrollment.getStatus() != PENDING) {
             throw new InvalidEnrollmentStateException("Enrollment is not pending");
         }
@@ -91,8 +95,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public PointsMsgDto addPoints(Long enrollmentId, int points) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId).orElseThrow(() -> new EnrollmentNotFoundException("No such enrollment"));
+        ensureProfessorOwnsEnrollment(enrollment);
         if (enrollment.getStatus() == REJECTED || enrollment.getStatus() == PENDING) {
             throw new InvalidEnrollmentStateException("Enrollment is not active");
+        }
+        if (points <= 0.0) {
+            throw new InvalidPointsException("Points should be positive value");
         }
         int pointsAccumulated = enrollment.getPoints() + points;
         if (pointsAccumulated > 100) {
@@ -106,6 +114,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public EnrollmentStatusMessageDto finishEnrollment(Long enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId).orElseThrow(() -> new EnrollmentNotFoundException("No such enrollment"));
+        ensureProfessorOwnsEnrollment(enrollment);
         if (enrollment.getStatus() != APPROVED) {
             throw new InvalidEnrollmentStateException("Enrollment is not active");
         }
@@ -153,5 +162,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public List<SubjectInfoDto> getAvailableSubjectsToEnroll() {
         List<SubjectInfoDto> subjects = academyClient.getAvailableSubjects();
         return subjects.stream().toList();
+    }
+
+    private void ensureProfessorOwnsEnrollment(Enrollment enrollment) {
+        ProfessorFacultyContextDto professorContext = profileClient.getProfessorFacultyContext();
+        if (professorContext.getFacultyId() == null || professorContext.getFacultyId() != enrollment.getFacultyId()) {
+            throw new AccessDeniedException("Professor may only manage enrollments within their faculty");
+        }
     }
 }

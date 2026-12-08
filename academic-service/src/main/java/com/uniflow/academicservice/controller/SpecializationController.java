@@ -56,11 +56,12 @@ public class SpecializationController {
         return ResponseEntity.noContent().build();
     }
     @PostMapping("/validate/faculty-specialization")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> validateFacultySpecialization(@RequestBody FacultySpecializationValidationRequest request) {
         specializationService.validateFacultySpecialization(request);
         return ResponseEntity.ok().build();
     }
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     @GetMapping("/internal/get/name/{name}")
     public ResponseEntity<Long> getSpecializationIdByNameInternal(@PathVariable String name) {
         return ResponseEntity.ok(specializationService.getSpecializationIdByName(name));

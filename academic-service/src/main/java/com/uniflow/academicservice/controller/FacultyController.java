@@ -50,7 +50,7 @@ public class FacultyController {
         facultyService.validateFaculty(id);
         return ResponseEntity.ok().build();
     }
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
     @GetMapping("/internal/get/name/{name}")
     public ResponseEntity<Long> getFacultyIdByNameInternal(@PathVariable String name) {
         return ResponseEntity.ok(facultyService.getFacultyIdByName(name));

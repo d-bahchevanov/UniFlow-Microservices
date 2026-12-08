@@ -2,6 +2,7 @@ package com.uniflow.profileservice.service;
 
 
 import com.uniflow.profileservice.dto.profile.response.StudentAcademicInfoDto;
+import com.uniflow.profileservice.dto.profile.response.ProfessorFacultyContextDto;
 import com.uniflow.profileservice.dto.profile.response.StudentProfileResponseDto;
 import com.uniflow.profileservice.dto.update.request.AdminUpdateRequestDto;
 import com.uniflow.profileservice.dto.update.response.AdminUpdateResponseDto;
@@ -24,4 +25,5 @@ public interface ProfileService extends UserDetailsService {
     void createProfile(UserRegisteredEvent event);
     void deleteProfile(Long id);
     StudentAcademicInfoDto getStudentAcademicInfo();
+    ProfessorFacultyContextDto getProfessorFacultyContext();
 }
