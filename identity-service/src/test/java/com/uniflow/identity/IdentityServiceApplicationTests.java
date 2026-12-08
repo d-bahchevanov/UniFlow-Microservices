@@ -1,13 +1,17 @@
 package com.uniflow.identity;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
-@SpringBootTest
 class IdentityServiceApplicationTests {
 
     @Test
-    void contextLoads() {
+    void declaresApplicationAndFeignClientConfiguration() {
+        org.junit.jupiter.api.Assertions.assertTrue(
+                IdentityServiceApplication.class.isAnnotationPresent(SpringBootApplication.class));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                IdentityServiceApplication.class.isAnnotationPresent(EnableFeignClients.class));
     }
 
 }

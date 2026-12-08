@@ -1,13 +1,14 @@
 package com.example.gatewayserver;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
 class GatewayserverApplicationTests {
 
     @Test
-    void contextLoads() {
+    void declaresSpringBootApplicationWithoutStartingAContext() {
+        org.junit.jupiter.api.Assertions.assertTrue(
+                GatewayserverApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

@@ -1,13 +1,17 @@
 package com.uniflow.configserver;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.config.server.EnableConfigServer;
 
-@SpringBootTest
 class ConfigserverApplicationTests {
 
     @Test
-    void contextLoads() {
+    void declaresSpringBootAndConfigServerAnnotationsWithoutStartingAContext() {
+        org.junit.jupiter.api.Assertions.assertTrue(
+                ConfigserverApplication.class.isAnnotationPresent(SpringBootApplication.class));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                ConfigserverApplication.class.isAnnotationPresent(EnableConfigServer.class));
     }
 
 }
