@@ -38,14 +38,14 @@ class MethodSecurityTest {
     @Test
     @WithAnonymousUser
     void anonymousCannotListUsers() throws Exception {
-        mockMvc.perform(get("/api/users/list"))
+        mockMvc.perform(get("/users/list"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "STUDENT")
     void studentCannotListUsers() throws Exception {
-        mockMvc.perform(get("/api/users/list"))
+        mockMvc.perform(get("/users/list"))
                 .andExpect(status().isForbidden());
     }
 
@@ -54,7 +54,7 @@ class MethodSecurityTest {
     void adminCanListUsers() throws Exception {
         when(userService.getAllUsers()).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/users/list"))
+        mockMvc.perform(get("/users/list"))
                 .andExpect(status().isOk());
     }
 
@@ -64,7 +64,7 @@ class MethodSecurityTest {
         when(userService.login(org.mockito.ArgumentMatchers.any()))
                 .thenReturn(new LoginResponseDto("signed.jwt.token"));
 
-        mockMvc.perform(post("/api/users/auth/login")
+        mockMvc.perform(post("/users/auth/login")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"username":"ada","password":"password123"}

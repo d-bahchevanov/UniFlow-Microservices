@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/profiles")
+@RequestMapping("/profiles")
 @AllArgsConstructor
 public class ProfileController {
     private final ProfileService profileService;
@@ -37,12 +37,10 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.viewProfileByUsername(username));
     }
     @GetMapping("/search/student")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSOR')")
     public ResponseEntity<List<StudentProfileResponseDto>> viewStudent(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
         return ResponseEntity.ok(profileService.viewStudentProfile(profileRequestDto));
     }
     @GetMapping("/search/professor")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSOR')")
     public ResponseEntity<List<ProfessorProfileResponseDto>> viewProfessor(@RequestBody @Valid ProfileRequestDto profileRequestDto) {
         return ResponseEntity.ok(profileService.viewProfessorProfile(profileRequestDto));
     }

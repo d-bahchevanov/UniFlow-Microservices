@@ -55,7 +55,7 @@ class ProfileControllerTest {
     void givenOwnProfileRequest_whenViewed_thenReturnsProfileDto() throws Exception {
         when(profileService.viewProfile()).thenReturn(new AdminProfileResponseDto("root", "Ada", "Lovelace", Role.ADMIN));
 
-        mockMvc.perform(get("/api/profiles/me"))
+        mockMvc.perform(get("/profiles/me"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("root"))
                 .andExpect(jsonPath("$.role").value("ADMIN"));
@@ -68,7 +68,7 @@ class ProfileControllerTest {
     void givenFacultyContextRequest_whenViewed_thenReturnsFacultyContextDto() throws Exception {
         when(profileService.getProfessorFacultyContext()).thenReturn(new ProfessorFacultyContextDto(8L));
 
-        mockMvc.perform(get("/api/profiles/me/faculty-context"))
+        mockMvc.perform(get("/profiles/me/faculty-context"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.facultyId").value(8));
 
@@ -80,7 +80,7 @@ class ProfileControllerTest {
     void givenStudentAcademicInfoRequest_whenViewed_thenReturnsAcademicInfoDto() throws Exception {
         when(profileService.getStudentAcademicInfo()).thenReturn(new StudentAcademicInfoDto("Mathematics", 3));
 
-        mockMvc.perform(get("/api/profiles/academic-info"))
+        mockMvc.perform(get("/profiles/academic-info"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.specializationName").value("Mathematics"))
                 .andExpect(jsonPath("$.yearOfStudy").value(3));
@@ -95,7 +95,7 @@ class ProfileControllerTest {
                 .thenReturn(new StudentProfileResponseDto(42L, "ada", "Ada", "Lovelace", "Science", "Math", 2,
                         Role.STUDENT, AcademicTitle.BACHELOR));
 
-        mockMvc.perform(get("/api/profiles/profile/ada"))
+        mockMvc.perform(get("/profiles/profile/ada"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.studentId").value(42));
 
@@ -107,7 +107,7 @@ class ProfileControllerTest {
     void givenStudentSearchRequest_whenInvoked_thenReturnsStudentProfiles() throws Exception {
         when(profileService.viewStudentProfile(any())).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/profiles/search/student").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(get("/profiles/search/student").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
@@ -120,7 +120,7 @@ class ProfileControllerTest {
     void givenProfessorSearchRequest_whenInvoked_thenReturnsProfessorProfiles() throws Exception {
         when(profileService.viewProfessorProfile(any())).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/profiles/search/professor").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(get("/profiles/search/professor").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
@@ -134,7 +134,7 @@ class ProfileControllerTest {
         when(profileService.updateProfileByAdmin(any(), any()))
                 .thenReturn(new AdminUpdateResponseDto(8L, 12L, 2, AcademicTitle.BACHELOR));
 
-        mockMvc.perform(put("/api/profiles/profile/update/ada")
+        mockMvc.perform(put("/profiles/profile/update/ada")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"facultyName\":\"Science\",\"specializationName\":\"Math\",\"yearOfStudy\":2,\"academicTitle\":\"BACHELOR\"}"))
                 .andExpect(status().isOk())
@@ -147,7 +147,7 @@ class ProfileControllerTest {
     @Test
     @DisplayName("routes profile deletion and returns no content")
     void givenProfileDeleteRequest_whenInvoked_thenReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/profiles/delete/42"))
+        mockMvc.perform(delete("/profiles/delete/42"))
                 .andExpect(status().isNoContent());
 
         verify(profileService).deleteProfile(42L);
@@ -156,7 +156,7 @@ class ProfileControllerTest {
     @Test
     @DisplayName("rejects admin update DTOs outside year-of-study constraints")
     void givenInvalidYearOfStudy_whenUpdatingProfile_thenReturnsBadRequest() throws Exception {
-        mockMvc.perform(put("/api/profiles/profile/update/ada")
+        mockMvc.perform(put("/profiles/profile/update/ada")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"yearOfStudy\":7}"))
                 .andExpect(status().isBadRequest());
@@ -168,7 +168,7 @@ class ProfileControllerTest {
         when(profileService.viewProfileByUsername("missing"))
                 .thenThrow(new ProfileNotFoundException("Profile not found"));
 
-        mockMvc.perform(get("/api/profiles/profile/missing"))
+        mockMvc.perform(get("/profiles/profile/missing"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Profile not found"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
@@ -179,7 +179,7 @@ class ProfileControllerTest {
     void givenForbiddenProfileRequest_whenHandled_thenReturnsForbiddenErrorPayload() throws Exception {
         when(profileService.viewProfile()).thenThrow(new AccessDeniedException("Access denied"));
 
-        mockMvc.perform(get("/api/profiles/me"))
+        mockMvc.perform(get("/profiles/me"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Access denied"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
@@ -191,7 +191,7 @@ class ProfileControllerTest {
         when(profileService.viewProfileByUsername("duplicate"))
                 .thenThrow(new ProfileAlreadyExistException("Profile already exists"));
 
-        mockMvc.perform(get("/api/profiles/profile/duplicate"))
+        mockMvc.perform(get("/profiles/profile/duplicate"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Profile already exists"));
     }

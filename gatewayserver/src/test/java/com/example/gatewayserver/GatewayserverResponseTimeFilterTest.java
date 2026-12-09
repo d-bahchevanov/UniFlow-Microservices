@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GatewayserverResponseTimeFilterTest {
     @Test
     void setsOneMeasuredResponseTimeHeaderBeforeCommit() {
-        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/uniflow/profile/api/profiles/me").build());
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/uniflow/profile/profiles/me").build());
         exchange.getResponse().getHeaders().add("X-Response-Time", "stale");
         GlobalFilter filter = new GatewayserverApplication().responseTimeFilter();
 

@@ -18,9 +18,9 @@ public class SecurityFilterChainConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/profiles/delete/**", "/api/profiles/profile/**").hasRole("ADMIN")
-                        .requestMatchers("/api/profiles/search/student", "/api/profiles/search/professor").hasAnyRole("ADMIN", "PROFESSOR")
-                        .requestMatchers("/api/profiles/me/faculty-context").hasRole("PROFESSOR")
+                        .requestMatchers("/profiles/delete/**", "/profiles/profile/**").hasRole("ADMIN")
+                        .requestMatchers("/profiles/search/student", "/profiles/search/professor").authenticated()
+                        .requestMatchers("/profiles/me/faculty-context").hasRole("PROFESSOR")
                         .anyRequest().authenticated()).csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

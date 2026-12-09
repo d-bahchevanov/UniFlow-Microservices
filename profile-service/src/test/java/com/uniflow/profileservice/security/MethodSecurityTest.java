@@ -41,9 +41,8 @@ class MethodSecurityTest {
     private JwtService jwtService;
 
     @Test
-    @WithMockUser(roles = "STUDENT")
-    void studentCannotSearchProfiles() throws Exception {
-        mockMvc.perform(get("/api/profiles/search/student")
+    void unauthenticatedUserCannotSearchStudentProfiles() throws Exception {
+        mockMvc.perform(get("/profiles/search/student")
                         .contentType(APPLICATION_JSON)
                         .content("{\"firstName\":\"A\",\"lastName\":\"B\"}"))
                 .andExpect(status().isForbidden());
@@ -52,11 +51,47 @@ class MethodSecurityTest {
     }
 
     @Test
+    void unauthenticatedUserCannotSearchProfessorProfiles() throws Exception {
+        mockMvc.perform(get("/profiles/search/professor")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"firstName\":\"A\",\"lastName\":\"B\"}"))
+                .andExpect(status().isForbidden());
+
+        verify(profileService, never()).viewProfessorProfile(any(ProfileRequestDto.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "STUDENT")
+    void studentCanSearchStudentProfiles() throws Exception {
+        when(profileService.viewStudentProfile(any(ProfileRequestDto.class))).thenReturn(List.of());
+
+        mockMvc.perform(get("/profiles/search/student")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"firstName\":\"A\",\"lastName\":\"B\"}"))
+                .andExpect(status().isOk());
+
+        verify(profileService).viewStudentProfile(any(ProfileRequestDto.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "STUDENT")
+    void studentCanSearchProfessorProfiles() throws Exception {
+        when(profileService.viewProfessorProfile(any(ProfileRequestDto.class))).thenReturn(List.of());
+
+        mockMvc.perform(get("/profiles/search/professor")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"firstName\":\"A\",\"lastName\":\"B\"}"))
+                .andExpect(status().isOk());
+
+        verify(profileService).viewProfessorProfile(any(ProfileRequestDto.class));
+    }
+
+    @Test
     @WithMockUser(roles = "PROFESSOR")
     void professorCanSearchStudentRoster() throws Exception {
         when(profileService.viewStudentProfile(any(ProfileRequestDto.class))).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/profiles/search/student")
+        mockMvc.perform(get("/profiles/search/student")
                         .contentType(APPLICATION_JSON)
                         .content("{\"firstName\":\"A\",\"lastName\":\"B\"}"))
                 .andExpect(status().isOk());
@@ -69,7 +104,7 @@ class MethodSecurityTest {
     void professorReceivesOnlyFacultyContext() throws Exception {
         when(profileService.getProfessorFacultyContext()).thenReturn(new ProfessorFacultyContextDto(12L));
 
-        mockMvc.perform(get("/api/profiles/me/faculty-context"))
+        mockMvc.perform(get("/profiles/me/faculty-context"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.facultyId").value(12))
                 .andExpect(jsonPath("$.username").doesNotExist());
@@ -78,7 +113,7 @@ class MethodSecurityTest {
     @Test
     @WithMockUser(roles = "STUDENT")
     void studentCannotReadProfessorFacultyContext() throws Exception {
-        mockMvc.perform(get("/api/profiles/me/faculty-context"))
+        mockMvc.perform(get("/profiles/me/faculty-context"))
                 .andExpect(status().isForbidden());
     }
 }

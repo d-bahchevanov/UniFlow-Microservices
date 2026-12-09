@@ -46,7 +46,7 @@ class JwtGatewayFilterTest {
 
     @Test
     void stripsForgedIdentityHeadersAndContinuesPublicLoginRequest() {
-        MockServerHttpRequest request = MockServerHttpRequest.post("/uniflow/identity/api/users/auth/login")
+        MockServerHttpRequest request = MockServerHttpRequest.post("/uniflow/identity/users/auth/login")
                 .header("X-User-Id", "999")
                 .header("X-Username", "forged")
                 .header("X-User-Role", "ADMIN")
@@ -60,7 +60,7 @@ class JwtGatewayFilterTest {
 
         filter.filter(MockServerWebExchange.from(request), chain).block();
 
-        assertEquals("/uniflow/identity/api/users/auth/login", forwardedExchange.get().getRequest().getURI().getPath());
+        assertEquals("/uniflow/identity/users/auth/login", forwardedExchange.get().getRequest().getURI().getPath());
         assertNull(forwardedExchange.get().getRequest().getHeaders().getFirst("X-User-Id"));
         assertNull(forwardedExchange.get().getRequest().getHeaders().getFirst("X-Username"));
         assertNull(forwardedExchange.get().getRequest().getHeaders().getFirst("X-User-Role"));
@@ -69,7 +69,7 @@ class JwtGatewayFilterTest {
 
     @Test
     void forwardsProtectedRequestWithoutAuthorizationHeaderForDownstreamAuthentication() {
-        MockServerHttpRequest request = MockServerHttpRequest.get("/uniflow/profile/api/profiles/me")
+        MockServerHttpRequest request = MockServerHttpRequest.get("/uniflow/profile/profiles/me")
                 .header("X-User-Id", "999")
                 .header("X-User-Role", "ADMIN")
                 .build();
@@ -93,7 +93,7 @@ class JwtGatewayFilterTest {
 
     @Test
     void rejectsMalformedBearerTokenWithoutCallingDownstream() {
-        MockServerHttpRequest request = MockServerHttpRequest.get("/uniflow/profile/api/profiles/me")
+        MockServerHttpRequest request = MockServerHttpRequest.get("/uniflow/profile/profiles/me")
                 .header("Authorization", "Bearer malformed")
                 .build();
         MockServerWebExchange exchange = MockServerWebExchange.from(request);

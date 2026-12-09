@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.GetMapping;
         configuration = FeignConfig.class
 )
 public interface ProfileClient {
-    @GetMapping("/api/profiles/me")
+    @GetMapping("/profiles/me")
     StudentProfileResponseDto getStudentProfileInfo();
 
-    @GetMapping("/api/profiles/me/faculty-context")
+    @GetMapping("/profiles/me/faculty-context")
     ProfessorFacultyContextDto getProfessorFacultyContext();
 }

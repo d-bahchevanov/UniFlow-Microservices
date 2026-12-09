@@ -22,7 +22,7 @@ Architecture highlights:
 - **Stateless JWT security:** requests are authenticated with bearer tokens; services validate tokens locally and do not use HTTP sessions.
 - **Mixed communication patterns:** OpenFeign carries synchronous request/response calls; Kafka carries user-created, user-updated, and user-deleted events from Identity to Profile.
 
-Account creation through `POST /api/users/create` is admin-only in the route security configuration; there is no anonymous user-registration endpoint. Account creation is followed asynchronously by profile provisioning through Kafka.
+Account creation through `POST /users/create` is admin-only in the route security configuration; there is no anonymous user-registration endpoint. Account creation is followed asynchronously by profile provisioning through Kafka.
 
 ## Technology Stack
 
@@ -93,21 +93,21 @@ flowchart TD
 
 ```
 
-The route prefixes are rewritten by the Gateway before forwarding. For example, `/uniflow/identity/api/users/auth/login` is forwarded to Identity as `/api/users/auth/login`. The Gateway routes through Eureka; its current Enrollment route uses `lb://ENROLL`, while the service's configured application name is `enrollment`—verify that the registry resolves this ID in the target environment.
+The Gateway strips the `/uniflow/{service}` prefix before forwarding. For example, `/uniflow/identity/users/auth/login` is forwarded to Identity as `/users/auth/login`. The Gateway routes through Eureka; its current Enrollment route uses `lb://ENROLL`, while the service's configured application name is `enrollment`—verify that the registry resolves this ID in the target environment.
 
 ### Service Catalog
 
-Ports reflect the checked-in Compose mappings and, where inspected, the linked Config Server repository. Only Gateway is published on all host interfaces; the other published service, platform, database, and Kafka ports bind to loopback for local development. Identity has a pre-existing module README; it is marked legacy because some documented endpoints differ from the current controllers. No other module READMEs were created or updated; links below point to existing files.
+Ports reflect the checked-in Compose mappings and, where inspected, the linked Config Server repository. Only Gateway is published on all host interfaces; the other published service, platform, database, and Kafka ports bind to loopback for local development.
 
 | Service | Port | Database | Core Responsibility | Inter-Service Dependencies | Documentation |
 |---|---:|---|---|---|---|
-| `identity-service` (`identity`) | 8080 | `identity_db` | User accounts, BCrypt credentials, login/JWT issuance, account maintenance | Publishes identity events consumed by Profile; Eureka client | [Legacy README](./identity-service/README.md) · [POM](./identity-service/pom.xml) |
-| `profile-service` (`profile`) | 8081 | `profile_db` | Profiles and academic profile information | Consumes Identity Kafka events; Feign to Academic | [Module](./profile-service/) · [POM](./profile-service/pom.xml) |
-| `academic-service` (`academic`) | 8090 | `academy_db` | Faculties, specializations, subjects, and academic validation | Feign to Profile; Eureka client | [Module](./academic-service/) · [POM](./academic-service/pom.xml) |
-| `enroll-service` (`enrollment`) | 9000 | `enroll_db` | Enrollment lifecycle, points, and student/professor operations | Feign to Profile and Academic; Eureka client | [Module](./enroll-service/) · [POM](./enroll-service/pom.xml) |
-| `gatewayserver` (`gateway-server`) | 8072 | — | External HTTP routes, JWT gateway filter, service discovery routing | Eureka client; routes to Identity, Profile, Academic, Enrollment | [Module](./gatewayserver/) · [POM](./gatewayserver/pom.xml) |
-| `eurekaserver` (`eurekaserver`) | 8761 | — | Service registry and discovery dashboard | Config Client; receives registrations from services | [Module](./eurekaserver/) · [POM](./eurekaserver/pom.xml) |
-| `configserver` (`configserver`) | 8071 | — | Serves centralized configuration from Git | Git repository `d-bahchevanov/uniflow-config`, branch `main` | [Module](./configserver/) · [POM](./configserver/pom.xml) |
+| `identity-service` (`identity`) | 8080 | `identity_db` | User accounts, BCrypt credentials, login/JWT issuance, account maintenance | Publishes identity events consumed by Profile; Eureka client | [README](./identity-service/README.md) · [POM](./identity-service/pom.xml) |
+| `profile-service` (`profile`) | 8081 | `profile_db` | Profiles and academic profile information | Consumes Identity Kafka events; Feign to Academic | [README](./profile-service/README.md) · [POM](./profile-service/pom.xml) |
+| `academic-service` (`academic`) | 8090 | `academy_db` | Faculties, specializations, subjects, and academic validation | Feign to Profile; Eureka client | [README](./academic-service/README.md) · [POM](./academic-service/pom.xml) |
+| `enroll-service` (`enrollment`) | 9000 | `enroll_db` | Enrollment lifecycle, points, and student/professor operations | Feign to Profile and Academic; Eureka client | [README](./enroll-service/README.md) · [POM](./enroll-service/pom.xml) |
+| `gatewayserver` (`gateway-server`) | 8072 | — | External HTTP routes, JWT gateway filter, service discovery routing | Eureka client; routes to Identity, Profile, Academic, Enrollment | [README](./gatewayserver/README.md) · [POM](./gatewayserver/pom.xml) |
+| `eurekaserver` (`eurekaserver`) | 8761 | — | Service registry and discovery dashboard | Config Client; receives registrations from services | [README](./eurekaserver/README.md) · [POM](./eurekaserver/pom.xml) |
+| `configserver` (`configserver`) | 8071 | — | Serves centralized configuration from Git | Git repository `d-bahchevanov/uniflow-config`, branch `main` | [README](./configserver/README.md) · [POM](./configserver/pom.xml) |
 
 ### JWT Authentication and Authorization
 
@@ -115,9 +115,9 @@ Identity login verifies the BCrypt-encoded password and issues a signed JWT cont
 
 Services use stateless Spring Security filter chains. The Gateway validates a presented bearer JWT, strips client-supplied `X-User-*` and `X-Username` headers, and forwards the original `Authorization` header without adding derived identity headers. Every backend independently validates the token; the Feign `RequestInterceptor` in Academic, Enrollment, and Profile copies the inbound `Authorization` header to synchronous downstream requests.
 
-Roles found in the code are `STUDENT`, `PROFESSOR`, and `ADMIN`; Identity additionally defines `NON_ALIGNED`. Identity explicitly permits `/api/users/auth/login`; other Identity routes and all routes in the domain services require authentication. The four servlet services enable `@EnableMethodSecurity`; Identity and Profile load current authorities from their local user/profile stores, while Academic and Enrollment derive role authorities from the validated JWT.
+Roles found in the code are `STUDENT`, `PROFESSOR`, and `ADMIN`; Identity additionally defines `NON_ALIGNED`. Identity explicitly permits `/users/auth/login`; other Identity routes and all routes in the domain services require authentication. The four servlet services enable `@EnableMethodSecurity`; Identity and Profile load current authorities from their local user/profile stores, while Academic and Enrollment derive role authorities from the validated JWT.
 
-Academic route matchers now align with catalog mutation and admin lookup paths. Student access is limited to the Academic name lookups needed by enrollment; Profile roster searches are limited to `ADMIN` and `PROFESSOR`. Professor enrollment mutations require the authenticated Professor's faculty ID to match `Enrollment.facultyId`; subject-specific instructor assignment is not represented in the current data model. Academic and Enrollment continue trusting the signed role claim until token expiry, so immediate role revocation requires a future denylist or token-introspection mechanism.
+Academic route matchers now align with catalog mutation and admin lookup paths. Student access is limited to the Academic name lookups needed by enrollment; Profile roster searches require authentication but do not restrict access by role. Professor enrollment mutations require the authenticated Professor's faculty ID to match `Enrollment.facultyId`; subject-specific instructor assignment is not represented in the current data model. Academic and Enrollment continue trusting the signed role claim until token expiry, so immediate role revocation requires a future denylist or token-introspection mechanism.
 
 ```mermaid
 sequenceDiagram
@@ -130,16 +130,16 @@ sequenceDiagram
     participant Feign as Profile FeignConfig
     participant Academic as Academic Service
 
-    Client->>Gateway: POST /uniflow/identity/api/users/auth/login (no bearer token)
-    Gateway->>Identity: Rewrite prefix and route to /api/users/auth/login
+    Client->>Gateway: POST /uniflow/identity/users/auth/login (no bearer token)
+    Gateway->>Identity: Strip prefix and route to /users/auth/login
     Identity->>IdentityDB: Find username and verify BCrypt password
     IdentityDB-->>Identity: User and role
     Identity-->>Gateway: 202 Accepted with signed JWT
     Gateway-->>Client: Login response containing token
 
-    Client->>Gateway: GET /uniflow/profile/api/profiles/me<br/>Authorization: Bearer token
+    Client->>Gateway: GET /uniflow/profile/profiles/me<br/>Authorization: Bearer token
     Gateway->>Gateway: Validate JWT signature and issuer, then strip untrusted identity headers
-    Gateway->>Profile: Route to /api/profiles/me
+    Gateway->>Profile: Route to /profiles/me
     Profile->>ProfileFilter: Process request
     ProfileFilter->>ProfileFilter: Validate token and establish stateless authentication
     Profile->>Feign: Request academic names for profile IDs
@@ -177,7 +177,7 @@ sequenceDiagram
     Gateway->>Enrollment: Rewrite and route to /enrollment/enroll
     Enrollment->>Enrollment: JwtAuthorizationFilter validates STUDENT token
     Enrollment->>Academic: Feign GET /subject/available<br/>(Authorization forwarded)
-    Academic->>Profile: Feign GET /api/profiles/academic-info<br/>(Authorization forwarded)
+    Academic->>Profile: Feign GET /profiles/academic-info<br/>(Authorization forwarded)
     Profile->>ProfileDB: Load current profile by token username
     Profile->>Academic: Feign GET /specialization/internal/get/id/{id}
     Academic->>AcademyDB: Resolve specialization ID to name
@@ -187,7 +187,7 @@ sequenceDiagram
     Academic->>AcademyDB: Query subjects for specialization ID and year
     AcademyDB-->>Academic: Available subject names and IDs
     Academic-->>Enrollment: Available subjects
-    Enrollment->>Profile: Feign GET /api/profiles/me<br/>(Authorization forwarded)
+    Enrollment->>Profile: Feign GET /profiles/me<br/>(Authorization forwarded)
     Profile->>ProfileDB: Load student profile
     Profile-->>Enrollment: Student ID, faculty, specialization, year
     Enrollment->>Academic: Feign lookup subject, faculty, and specialization IDs
@@ -216,8 +216,8 @@ sequenceDiagram
     participant Profile as Profile Service consumer
     participant ProfileDB as profile_db
 
-    Admin->>Gateway: POST /uniflow/identity/api/users/create<br/>Authorization: Bearer ADMIN token
-    Gateway->>Identity: Route to /api/users/create
+    Admin->>Gateway: POST /uniflow/identity/users/create<br/>Authorization: Bearer ADMIN token
+    Gateway->>Identity: Route to /users/create
     Identity->>IdentityDB: BCrypt-encode password and save User
     IdentityDB-->>Identity: New user ID
     Identity->>Kafka: Publish user-created event (user ID, name, username, email, role)
@@ -333,31 +333,31 @@ These are the mappings implemented by the custom `@RestControllerAdvice` classes
 
 Paths below are the service-local paths. Through the Gateway, prefix them with `/uniflow/identity`, `/uniflow/profile`, `/uniflow/academic`, or `/uniflow/enroll`; Gateway strips that prefix before forwarding. `Authenticated` means the HTTP filter chain requires a valid JWT. Role restrictions are enforced by URL matchers and active method-level authorization where annotated.
 
-### Identity (`identity-service`, base path `/api/users`)
+### Identity (`identity-service`, base path `/users`)
 
 | Method | Path | Purpose | Required access |
 |---|---|---|---|
-| `POST` | `/api/users/auth/login` | Verify credentials and issue JWT (`202 Accepted`) | Public |
-| `POST` | `/api/users/create` | Create account (`201 Created`) | `ADMIN` |
-| `PUT` | `/api/users/me/update` | Update authenticated user's name, password, or phone | Authenticated |
-| `GET` | `/api/users/get/id/{id}` | Get account summary by ID | `ADMIN` |
-| `GET` | `/api/users/get/username/{username}` | Get account summary by username | `ADMIN` |
-| `GET` | `/api/users/list` | List account summaries | `ADMIN` |
-| `DELETE` | `/api/users/delete/id/{id}` | Delete account by ID; publishes profile deletion event | `ADMIN` |
-| `DELETE` | `/api/users/delete/username/{username}` | Delete account by username; publishes profile deletion event | `ADMIN` |
+| `POST` | `/users/auth/login` | Verify credentials and issue JWT (`202 Accepted`) | Public |
+| `POST` | `/users/create` | Create account (`201 Created`) | `ADMIN` |
+| `PUT` | `/users/me/update` | Update authenticated user's name, password, or phone | Authenticated |
+| `GET` | `/users/get/id/{id}` | Get account summary by ID | `ADMIN` |
+| `GET` | `/users/get/username/{username}` | Get account summary by username | `ADMIN` |
+| `GET` | `/users/list` | List account summaries | `ADMIN` |
+| `DELETE` | `/users/delete/id/{id}` | Delete account by ID; publishes profile deletion event | `ADMIN` |
+| `DELETE` | `/users/delete/username/{username}` | Delete account by username; publishes profile deletion event | `ADMIN` |
 
-### Profile (`profile-service`, base path `/api/profiles`)
+### Profile (`profile-service`, base path `/profiles`)
 
 | Method | Path | Purpose | Required access |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | View the authenticated user's profile | Authenticated |
-| `GET` | `/api/profiles/me/faculty-context` | Return only the authenticated Professor's faculty ID for Enroll authorization | `PROFESSOR` |
-| `GET` | `/api/profiles/profile/{username}` | View profile by username | `ADMIN` |
-| `GET` | `/api/profiles/search/student` | Search student profiles by first and last name; request body is `ProfileRequestDto` | `ADMIN`, `PROFESSOR` |
-| `GET` | `/api/profiles/search/professor` | Search professor profiles by first and last name; request body is `ProfileRequestDto` | `ADMIN`, `PROFESSOR` |
-| `PUT` | `/api/profiles/profile/update/{username}` | Admin profile/academic affiliation update | `ADMIN` |
-| `DELETE` | `/api/profiles/delete/{id}` | Delete profile by user ID | `ADMIN` |
-| `GET` | `/api/profiles/academic-info` | Return current student's specialization and year for Academic | Authenticated; internal Feign use |
+| `GET` | `/profiles/me` | View the authenticated user's profile | Authenticated |
+| `GET` | `/profiles/me/faculty-context` | Return only the authenticated Professor's faculty ID for Enroll authorization | `PROFESSOR` |
+| `GET` | `/profiles/profile/{username}` | View profile by username | `ADMIN` |
+| `GET` | `/profiles/search/student` | Search student profiles by first and last name; request body is `ProfileRequestDto` | Authenticated, any role |
+| `GET` | `/profiles/search/professor` | Search professor profiles by first and last name; request body is `ProfileRequestDto` | Authenticated, any role |
+| `PUT` | `/profiles/profile/update/{username}` | Admin profile/academic affiliation update | `ADMIN` |
+| `DELETE` | `/profiles/delete/{id}` | Delete profile by user ID | `ADMIN` |
+| `GET` | `/profiles/academic-info` | Return current student's specialization and year for Academic | Authenticated; internal Feign use |
 
 ### Academic (`academic-service`)
 
@@ -433,14 +433,15 @@ Paths below are the service-local paths. Through the Gateway, prefix them with `
 ├── identity-service/
 │   ├── Dockerfile
 │   ├── pom.xml
-│   ├── README.md                   # Pre-existing legacy documentation; endpoint list is stale
+│   ├── README.md                   # Identity module documentation
 │   └── src/{main,test}/            # Identity REST, JPA, JWT, Kafka producer, tests
 └── profile-service/
+    ├── README.md                   # Profile API, security, and integration notes
     ├── pom.xml
     └── src/{main,test}/            # Profile REST, JPA, Kafka consumer, Feign, tests
 ```
 
-The service source packages are organized by controllers, services, repositories, models/entities, DTOs, security, clients, and exceptions where applicable. Infrastructure modules have simpler application packages. The only module-level README is the pre-existing Identity document; the root guide reflects current source, not its outdated endpoint list.
+The service source packages are organized by controllers, services, repositories, models/entities, DTOs, security, clients, and exceptions where applicable. Infrastructure modules have simpler application packages. See each service README from the Service Catalog; this root guide reflects the current service paths.
 
 ## Local Setup, Configuration & Running
 
@@ -622,5 +623,5 @@ Use `./mvnw` instead of `.\mvnw.cmd` on Unix/macOS. The repository currently has
 - Keep JWT secrets, Config Server credentials, admin credentials, and database passwords out of source control. Rotate the shared JWT signing key deliberately because changing it invalidates issued tokens.
 - Restrict Config Server and Actuator endpoints in production. The Config Server YAML exposes all Actuator endpoints, and the linked `application.yml` exposes refresh and other management endpoints.
 - The stack's Kafka and PostgreSQL Compose images are not fully patch-pinned (`apache/kafka:latest` and `postgres:15`). Pin immutable image versions/digests for reproducible production deployments.
-- The Profile endpoints `GET /api/profiles/search/student` and `GET /api/profiles/search/professor` accept a request body despite using GET; confirm client/proxy support or change the API design before depending on those routes broadly.
-- `identity-service/README.md` predates the current API and documents routes such as `/api/users/register` that do not match the controller; this task leaves it unchanged and uses source-verified routes in the root guide.
+- The Profile endpoints `GET /profiles/search/student` and `GET /profiles/search/professor` accept a request body despite using GET; confirm client/proxy support or change the API design before depending on those routes broadly.
+- `identity-service/README.md` documents routes such as `/api/users/register` that do not match the current controller; use the source-verified Identity routes in this guide.

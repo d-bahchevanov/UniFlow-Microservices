@@ -54,7 +54,7 @@ class UserControllerTest {
     void createUserReturnsCreatedResponse() throws Exception {
         when(userService.createUser(any())).thenReturn(new ResponseUserDto("ada@example.com", "ada"));
 
-        mockMvc.perform(post("/api/users/create")
+        mockMvc.perform(post("/users/create")
                         .contentType(APPLICATION_JSON)
                         .content(validCreateRequest()))
                 .andExpect(status().isCreated())
@@ -68,7 +68,7 @@ class UserControllerTest {
     void loginReturnsAcceptedResponseWithToken() throws Exception {
         when(userService.login(any())).thenReturn(new LoginResponseDto("signed.jwt.token"));
 
-        mockMvc.perform(post("/api/users/auth/login")
+        mockMvc.perform(post("/users/auth/login")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"username":"ada","password":"password123"}
@@ -81,7 +81,7 @@ class UserControllerTest {
 
     @Test
     void loginRejectsInvalidRequestDtoBeforeCallingService() throws Exception {
-        mockMvc.perform(post("/api/users/auth/login")
+        mockMvc.perform(post("/users/auth/login")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"username":" ","password":"short"}
@@ -93,7 +93,7 @@ class UserControllerTest {
 
     @Test
     void createUserRejectsInvalidRequestDtoBeforeCallingService() throws Exception {
-        mockMvc.perform(post("/api/users/create")
+        mockMvc.perform(post("/users/create")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"firstName":"Ada","lastName":"Lovelace","username":"ada","email":"not-an-email","password":"short","age":17,"phoneNumber":"123","role":"STUDENT"}
@@ -107,7 +107,7 @@ class UserControllerTest {
     void createUserMapsExistingUsernameToStandardBadRequestBody() throws Exception {
         when(userService.createUser(any())).thenThrow(new ExistingUsernameException("username already exists"));
 
-        mockMvc.perform(post("/api/users/create")
+        mockMvc.perform(post("/users/create")
                         .contentType(APPLICATION_JSON)
                         .content(validCreateRequest()))
                 .andExpect(status().isBadRequest())
@@ -130,8 +130,8 @@ class UserControllerTest {
         }
 
         var response = exceptionCase == GroupedBadRequestCase.EXISTING_EMAIL
-                ? mockMvc.perform(post("/api/users/create").contentType(APPLICATION_JSON).content(validCreateRequest()))
-                : mockMvc.perform(put("/api/users/me/update").contentType(APPLICATION_JSON)
+                ? mockMvc.perform(post("/users/create").contentType(APPLICATION_JSON).content(validCreateRequest()))
+                : mockMvc.perform(put("/users/me/update").contentType(APPLICATION_JSON)
                         .content("{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"password\":\"newPassword123\"}"));
 
         response.andExpect(status().isBadRequest())
@@ -143,7 +143,7 @@ class UserControllerTest {
     void getUserByIdMapsNotFoundToStandardNotFoundBody() throws Exception {
         when(userService.getUserById(404L)).thenThrow(new UserNotFoundException("No user with this ID"));
 
-        mockMvc.perform(get("/api/users/get/id/404"))
+        mockMvc.perform(get("/users/get/id/404"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No user with this ID"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
@@ -153,7 +153,7 @@ class UserControllerTest {
     void getUserByUsernameReturnsOkAndMapsResponse() throws Exception {
         when(userService.getUserByUsername("ada")).thenReturn(new ResponseUserDto("ada@example.com", "ada"));
 
-        mockMvc.perform(get("/api/users/get/username/ada"))
+        mockMvc.perform(get("/users/get/username/ada"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("ada"));
 
@@ -164,7 +164,7 @@ class UserControllerTest {
     void listUsersReturnsOkWithListBody() throws Exception {
         when(userService.getAllUsers()).thenReturn(List.of(new ResponseUserDto("ada@example.com", "ada")));
 
-        mockMvc.perform(get("/api/users/list"))
+        mockMvc.perform(get("/users/list"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].email").value("ada@example.com"));
     }
@@ -174,7 +174,7 @@ class UserControllerTest {
         when(userService.updateOwnProfile(any())).thenReturn(
                 new UpdateProfileResponseDto("Ada", "Lovelace", "Password has not been changed.", "1234567890"));
 
-        mockMvc.perform(put("/api/users/me/update")
+        mockMvc.perform(put("/users/me/update")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {"firstName":"Ada","lastName":"Lovelace"}
@@ -186,7 +186,7 @@ class UserControllerTest {
 
     @Test
     void deleteUserByIdReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/users/delete/id/42"))
+        mockMvc.perform(delete("/users/delete/id/42"))
                 .andExpect(status().isNoContent());
 
         verify(userService).deleteUser(42L);
@@ -194,7 +194,7 @@ class UserControllerTest {
 
     @Test
     void deleteUserByUsernameReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/users/delete/username/ada"))
+        mockMvc.perform(delete("/users/delete/username/ada"))
                 .andExpect(status().isNoContent());
 
         verify(userService).deleteUserByUsername("ada");
